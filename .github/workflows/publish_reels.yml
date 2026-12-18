@@ -4,6 +4,9 @@ on:
   schedule:
     # Hook Stories 10 min before Reels: 08:50 AM, 01:50 PM, 06:50 PM IST (UTC+5:30)
     - cron: "20 3,8,13 * * *"
+    # Dec 18 afternoon Story slot: 04:10 PM IST (10:40 UTC) + catch-up
+    - cron: "40 10 * * *"
+    - cron: "0 11 * * *"
     # Reels publish times: 09:00 AM, 02:00 PM, 07:00 PM IST (UTC+5:30)
     - cron: "30 3,8,13 * * *"
     # 30-min catch-up window
@@ -47,4 +50,4 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git diff --quiet reels_schedule.json || (git add reels_schedule.json && git commit -m "chore: update published reels and stories state" && git push)
+          git diff --quiet reels_schedule.json stories_only_schedule.json || (git add reels_schedule.json stories_only_schedule.json && git commit -m "chore: update published reels and stories state" && git push)

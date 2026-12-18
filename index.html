@@ -141,7 +141,8 @@
 
     <div class="controls">
       <input type="search" id="search" placeholder="Search by # or title..." oninput="renderTable()" />
-      <button class="tab active" onclick="setFilter('all', this)">All (50)</button>
+      <button class="tab active" onclick="setFilter('all', this)">Reels &amp; Stories (50)</button>
+      <button class="tab" onclick="setFilter('yt_stories', this)">Dec 18–Jan 11 Stories (19)</button>
       <button class="tab" onclick="setFilter('pending', this)">Pending</button>
       <button class="tab" onclick="setFilter('published', this)">Published</button>
     </div>
@@ -175,11 +176,13 @@
     const OWNER = "arunmuthukumar94-byte";
     const REPO = "cycling-ahead-reels";
     const SCHEDULE_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/reels_schedule.json`;
+    const YT_STORIES_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/stories_only_schedule.json`;
     const RELEASES_API = `https://api.github.com/repos/${OWNER}/${REPO}/releases`;
     const VIDEO_BASE = `https://github.com/${OWNER}/${REPO}/releases/download/videos-v1`;
     const STORY_BASE = `https://github.com/${OWNER}/${REPO}/releases/download/stories-v1`;
 
     let scheduleData = [];
+    let ytStoriesData = [];
     let currentFilter = "all";
 
     function fmtIST(iso) {
@@ -213,6 +216,30 @@
     function renderTable() {
       const q = document.getElementById("search").value.toLowerCase();
       const tbody = document.getElementById("tbody");
+
+      if (currentFilter === "yt_stories") {
+        const rows = ytStoriesData.filter(e => `${e.number} ${e.title} ${e.story_filename}`.toLowerCase().includes(q));
+        tbody.innerHTML = rows.map(e => {
+          const sUrl = `${STORY_BASE}/${e.story_filename}`;
+          const sPill = e.story_published
+            ? `<span class="pill pill-done">Posted</span>`
+            : `<span class="pill pill-pending">Scheduled</span>`;
+          return `<tr>
+            <td><strong>YT-${e.number}</strong></td>
+            <td><div><strong>${e.title}</strong></div><div class="card-sub">${e.story_filename} (Story Only)</div></td>
+            <td>${fmtIST(e.story_scheduled_ist)}</td>
+            <td>${sPill}</td>
+            <td>${fmtIST(e.video_scheduled_ist)} (YouTube)</td>
+            <td><span class="pill pill-pending">Story Only</span></td>
+            <td>
+              <a class="link" href="javascript:void(0)" onclick="previewStory('${sUrl}')">Story</a> ·
+              <a class="link" href="https://youtu.be/${e.youtube_id}" target="_blank">YouTube</a>
+            </td>
+          </tr>`;
+        }).join("");
+        return;
+      }
+
       const rows = scheduleData.filter(e => {
         if (currentFilter === "pending" && e.published) return false;
         if (currentFilter === "published" && !e.published) return false;
@@ -247,18 +274,21 @@
 
     async function loadData() {
       try {
-        const [schedRes, relRes] = await Promise.all([
+        const [schedRes, ytRes, relRes] = await Promise.all([
           fetch(`${SCHEDULE_URL}?t=${Date.now()}`),
+          fetch(`${YT_STORIES_URL}?t=${Date.now()}`),
           fetch(RELEASES_API)
         ]);
         scheduleData = await schedRes.json();
+        ytStoriesData = ytRes.ok ? await ytRes.json() : [];
         const releases = await relRes.json();
 
         const total = scheduleData.length;
         const pubReels = scheduleData.filter(e => e.published).length;
-        const pubStories = scheduleData.filter(e => e.story_published).length;
+        const totalStories = total + ytStoriesData.length;
+        const pubStories = scheduleData.filter(e => e.story_published).length + ytStoriesData.filter(e => e.story_published).length;
         const nextReel = scheduleData.find(e => !e.published);
-        const nextStory = scheduleData.find(e => !e.story_published && !e.published);
+        const nextStory = ytStoriesData.find(e => !e.story_published) || scheduleData.find(e => !e.story_published && !e.published);
 
         document.getElementById("reels-count").textContent = `${pubReels} / ${total}`;
         document.getElementById("reels-bar").style.width = `${(pubReels / total) * 100}%`;
@@ -266,10 +296,10 @@
           ? `Next: #${nextReel.number} @ ${fmtIST(nextReel.scheduled_ist)}`
           : "All reels published!";
 
-        document.getElementById("stories-count").textContent = `${pubStories} / ${total}`;
-        document.getElementById("stories-bar").style.width = `${(pubStories / total) * 100}%`;
+        document.getElementById("stories-count").textContent = `${pubStories} / ${totalStories}`;
+        document.getElementById("stories-bar").style.width = `${(pubStories / totalStories) * 100}%`;
         document.getElementById("stories-next").textContent = nextStory
-          ? `Next: #${nextStory.number} @ ${fmtIST(nextStory.story_scheduled_ist)}`
+          ? `Next: ${nextStory.story_filename} @ ${fmtIST(nextStory.story_scheduled_ist)}`
           : "All stories posted!";
 
         const vRel = releases.find(r => r.tag_name === "videos-v1");
