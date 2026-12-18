@@ -1,0 +1,95 @@
+name: Process Dashboard Upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      filename:
+        required: true
+      media_type:
+        required: true # story or reel
+      caption:
+        required: false
+        default: ""
+      schedule_ist:
+        required: false
+        default: ""
+      also_youtube:
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Upload asset to GitHub Release & update schedule
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          MEDIA_TYPE: ${{ github.event.inputs.media_type }}
+          FNAME: ${{ github.event.inputs.filename }}
+          CAPTION: ${{ github.event.inputs.caption }}
+          SCHED: ${{ github.event.inputs.schedule_ist }}
+        run: |
+          FILE_PATH="uploads/${{ github.event.inputs.filename }}"
+          TAG=$([ "${{ github.event.inputs.media_type }}" = "story" ] && echo "stories-v1" || echo "videos-v1")
+          gh release upload "$TAG" "$FILE_PATH" --clobber
+
+          if [ "${{ github.event.inputs.media_type }}" = "reel" ] && [ "${{ github.event.inputs.also_youtube }}" = "true" ]; then
+            pip install google-api-python-client google-auth
+            TITLE=$(printf '%s' "${{ github.event.inputs.caption }}" | head -n 1)
+            python upload_to_youtube.py \
+              --video-file "$FILE_PATH" \
+              --title "${TITLE:-${{ github.event.inputs.filename }}}" \
+              --description "${{ github.event.inputs.caption }}" \
+              --publish-at-ist "${{ github.event.inputs.schedule_ist }}"
+          fi
+
+          python - << 'PY'
+          import json, os
+          from datetime import datetime, timedelta, timezone
+          IST = timezone(timedelta(hours=5, minutes=30))
+          mtype = os.environ.get("MEDIA_TYPE")
+          fname = os.environ.get("FNAME")
+          caption = os.environ.get("CAPTION") or fname
+          sched = os.environ.get("SCHED") or datetime.now(IST).isoformat()
+          if mtype == "story":
+              p = "stories_only_schedule.json"
+              arr = json.load(open(p, encoding="utf-8"))
+              nxt = max((x["number"] for x in arr), default=0) + 1
+              arr.append({
+                  "number": nxt, "title": caption.splitlines()[0], "story_filename": fname,
+                  "video_scheduled_ist": sched, "story_scheduled_ist": sched,
+                  "story_published": False, "ig_story_media_id": None
+              })
+          else:
+              p = "reels_schedule.json"
+              arr = json.load(open(p, encoding="utf-8"))
+              nxt = max((x["number"] for x in arr), default=0) + 1
+              arr.append({
+                  "number": nxt, "filename": fname, "local_path": f"videos/{fname}",
+                  "scheduled_ist": sched, "caption": caption,
+                  "published": False, "ig_media_id": None, "story_published": True
+              })
+          json.dump(arr, open(p, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+          PY
+
+          git rm -f "$FILE_PATH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: process dashboard upload ${{ github.event.inputs.filename }}"
+          git push
+
+          if [ -z "${{ github.event.inputs.schedule_ist }}" ]; then
+            python cloud_reels_scheduler.py
+            git diff --quiet reels_schedule.json stories_only_schedule.json || (git add reels_schedule.json stories_only_schedule.json && git commit -m "chore: immediate publish ${{ github.event.inputs.filename }}" && git push)
+          fi

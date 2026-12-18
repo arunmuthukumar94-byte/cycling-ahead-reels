@@ -204,6 +204,10 @@
         <label>Schedule Date &amp; Time (IST) — leave blank to Post Now</label>
         <input type="datetime-local" id="up-dt" />
       </div>
+      <div class="field" style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="up-yt" style="width:auto;" checked />
+        <label for="up-yt" style="margin:0;">Also upload &amp; schedule on YouTube (for Reels)</label>
+      </div>
       <div class="status-msg" id="up-status"></div>
       <div class="modal-actions">
         <button class="btn" onclick="document.getElementById('upload-modal').classList.remove('open')">Cancel</button>
@@ -357,6 +361,15 @@
       } catch (e) { st.textContent = e.message; }
     }
 
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result.split(",")[1]);
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
     async function submitUpload() {
       const st = document.getElementById("up-status");
       try {
@@ -364,57 +377,47 @@
         const file = document.getElementById("up-file").files[0];
         const caption = document.getElementById("up-caption").value.trim();
         const dtVal = document.getElementById("up-dt").value;
+        const alsoYt = document.getElementById("up-yt").checked;
         if (!file) throw new Error("Please select a file.");
-
-        const tag = type === "story" ? "stories-v1" : "videos-v1";
-        const rel = releasesCache.find(r => r.tag_name === tag);
-        if (!rel) throw new Error(`Release ${tag} not found.`);
-
-        st.textContent = `Uploading ${file.name} (${fmtBytes(file.size)}) to ${tag}...`;
-        const uploadUrl = `https://uploads.github.com/repos/${OWNER}/${REPO}/releases/${rel.id}/assets?name=${encodeURIComponent(file.name)}`;
-        const pat = requirePat();
-        const upRes = await fetch(uploadUrl, {
-          method: "POST",
-          headers: { Authorization: `Bearer ${pat}`, "Content-Type": file.type || "application/octet-stream" },
-          body: file
-        });
-        if (!upRes.ok) throw new Error(`Upload failed (${upRes.status}): ${await upRes.text()}`);
-
-        const isoIst = dtVal ? `${dtVal}:00+05:30` : new Date().toISOString();
-        const jsonPath = type === "story" ? "stories_only_schedule.json" : "reels_schedule.json";
-        st.textContent = `Updating ${jsonPath}...`;
-        const fileMeta = await ghFetch(`${API_BASE}/contents/${jsonPath}`);
-        const currentArr = JSON.parse(decodeURIComponent(escape(atob(fileMeta.content.replace(/\n/g, "")))));
-        const nextNum = currentArr.length ? Math.max(...currentArr.map(x => x.number)) + 1 : 1;
-
-        if (type === "story") {
-          currentArr.push({
-            number: nextNum, title: caption || file.name, story_filename: file.name,
-            video_scheduled_ist: isoIst, story_scheduled_ist: isoIst,
-            story_published: false, ig_story_media_id: null
-          });
-        } else {
-          currentArr.push({
-            number: nextNum, filename: file.name, local_path: `videos/${file.name}`,
-            scheduled_ist: isoIst, caption: caption || file.name,
-            published: false, ig_media_id: null, story_published: true
-          });
+        if (file.size > 24 * 1024 * 1024) {
+          throw new Error("File > 24 MB: GitHub browser API limit is 24 MB. Use `gh release upload` in terminal for large files.");
         }
 
-        const updatedB64 = btoa(unescape(encodeURIComponent(JSON.stringify(currentArr, null, 2))));
-        await ghFetch(`${API_BASE}/contents/${jsonPath}`, {
+        st.textContent = `Uploading ${file.name} (${fmtBytes(file.size)}) via GitHub API...`;
+        const b64 = await fileToBase64(file);
+        let existingSha;
+        try {
+          const cur = await ghFetch(`${API_BASE}/contents/uploads/${encodeURIComponent(file.name)}`);
+          existingSha = cur.sha;
+        } catch (_) {}
+
+        await ghFetch(`${API_BASE}/contents/uploads/${encodeURIComponent(file.name)}`, {
           method: "PUT",
-          body: JSON.stringify({ message: `Add ${file.name} via dashboard`, content: updatedB64, sha: fileMeta.sha })
+          body: JSON.stringify({
+            message: `upload: ${file.name} from dashboard`,
+            content: b64,
+            ...(existingSha ? { sha: existingSha } : {})
+          })
         });
 
-        if (!dtVal) {
-          st.textContent = "Triggering immediate publish workflow...";
-          await ghFetch(`${API_BASE}/actions/workflows/publish_reels.yml/dispatches`, {
-            method: "POST", body: JSON.stringify({ ref: "main", inputs: { dry_run: "false" } })
-          });
-        }
-        st.textContent = "Done! Refreshing dashboard...";
-        setTimeout(() => { document.getElementById("upload-modal").classList.remove("open"); loadData(); }, 1500);
+        const schedule_ist = dtVal ? `${dtVal}:00+05:30` : "";
+        st.textContent = "Triggering cloud processor (Release + Instagram + YouTube)...";
+        await ghFetch(`${API_BASE}/actions/workflows/process_upload.yml/dispatches`, {
+          method: "POST",
+          body: JSON.stringify({
+            ref: "main",
+            inputs: {
+              filename: file.name,
+              media_type: type,
+              caption: caption || file.name,
+              schedule_ist,
+              also_youtube: String(type === "reel" && alsoYt)
+            }
+          })
+        });
+
+        st.textContent = "Upload queued in GitHub Actions! Refresh in ~30 seconds.";
+        setTimeout(() => { document.getElementById("upload-modal").classList.remove("open"); loadData(); }, 2000);
       } catch (e) { st.textContent = e.message; }
     }
 
@@ -470,10 +473,11 @@
       });
       tbody.innerHTML = rows.map(e => {
         const title = (e.caption || "").split("\n")[0] || e.filename;
-        const sUrl = `${STORY_BASE}/${e.story_filename}`;
+        const sUrl = e.story_filename ? `${STORY_BASE}/${e.story_filename}` : "";
         const vUrl = `${VIDEO_BASE}/${e.filename}`;
         const sPill = e.story_published ? `<span class="pill pill-done">Posted</span>` : `<span class="pill pill-pending">Scheduled</span>`;
         const rPill = e.published ? `<span class="pill pill-done">Published</span>` : `<span class="pill pill-pending">Scheduled</span>`;
+        const storyLink = sUrl ? `<a class="link" onclick="previewStory('${sUrl}')">Story</a> · ` : "";
         return `<tr>
           <td><strong>#${e.number}</strong></td>
           <td><div><strong>${title}</strong></div><div class="card-sub">${e.filename}</div></td>
@@ -481,7 +485,7 @@
           <td>${sPill}</td>
           <td>${fmtIST(e.scheduled_ist)}</td>
           <td>${rPill}</td>
-          <td><a class="link" onclick="previewStory('${sUrl}')">Story</a> · <a class="link" href="${vUrl}" target="_blank">Video</a></td>
+          <td>${storyLink}<a class="link" href="${vUrl}" target="_blank">Video</a></td>
         </tr>`;
       }).join("");
     }
