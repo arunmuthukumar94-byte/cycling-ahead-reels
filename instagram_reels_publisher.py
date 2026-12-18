@@ -200,6 +200,32 @@ def cmd_publish(args: argparse.Namespace) -> None:
     print(f"Published Reel! Media ID: {media_id}")
 
 
+def create_story_container_from_url(cfg: dict, image_url: str) -> str:
+    """Create a Story media container from a publicly accessible JPEG image URL."""
+    v = cfg.get("graph_api_version", "v22.0")
+    uid = cfg["ig_user_id"]
+    resp = api_request(
+        f"https://graph.facebook.com/{v}/{uid}/media",
+        method="POST",
+        params={
+            "media_type": "STORIES",
+            "image_url": image_url,
+            "access_token": cfg["access_token"],
+        },
+    )
+    return resp["id"]
+
+
+def cmd_story(args: argparse.Namespace) -> None:
+    cfg = load_config(args.token_file)
+    print(f"Creating Story container from URL: {args.image_url}")
+    container_id = create_story_container_from_url(cfg, args.image_url)
+    print(f"Created Story container: {container_id}")
+    wait_for_container(cfg, container_id, poll_interval=5, timeout_sec=180)
+    media_id = publish_container(cfg, container_id)
+    print(f"Published Story! Media ID: {media_id}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Publish or schedule Instagram Reels for @cycling_ahead."
@@ -226,11 +252,16 @@ def main() -> None:
         help='Optional local publish time "YYYY-MM-DD HH:MM" (waits until target time)',
     )
 
+    story = sub.add_parser("story", help="Publish an image Story from a public URL")
+    story.add_argument("--image-url", required=True, help="Public HTTPS JPEG URL")
+
     args = parser.parse_args()
     if args.command == "info":
         cmd_info(args)
     elif args.command == "publish":
         cmd_publish(args)
+    elif args.command == "story":
+        cmd_story(args)
 
 
 if __name__ == "__main__":
