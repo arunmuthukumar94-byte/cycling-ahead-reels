@@ -1,0 +1,46 @@
+name: Publish Scheduled Instagram Reels
+
+on:
+  schedule:
+    # 09:00 AM, 02:00 PM, 07:00 PM IST (UTC+5:30) + 30m catch-up
+    - cron: "30 3,8,13 * * *"
+    - cron: "0 4,9,14 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (do not publish)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run due Reels publisher
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          BASE_VIDEO_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/videos-v1
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            python cloud_reels_scheduler.py --dry-run
+          else
+            python cloud_reels_scheduler.py
+          fi
+
+      - name: Commit updated schedule state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet reels_schedule.json || (git add reels_schedule.json && git commit -m "chore: update published reels state" && git push)
