@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@cycling_ahead — Reels & Story Schedule Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #121722;
+      --border: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --red: #ef4444;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1280px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 16px; margin-bottom: 24px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 1.6rem; display: flex; align-items: center; gap: 10px; }
+    .badge {
+      background: var(--red); color: #fff; font-size: 0.75rem;
+      padding: 4px 10px; border-radius: 999px; font-weight: 700;
+    }
+    .links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; text-decoration: none;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--red); }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px; margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px;
+    }
+    .card-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card-value { font-size: 1.8rem; font-weight: 800; margin: 6px 0; }
+    .card-sub { color: var(--muted); font-size: 0.85rem; }
+    .progress-bar {
+      height: 8px; background: #1e293b; border-radius: 999px;
+      overflow: hidden; margin-top: 10px;
+    }
+    .progress-fill { height: 100%; background: var(--red); width: 0%; transition: width 0.3s; }
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      margin-bottom: 16px;
+    }
+    input[type="search"] {
+      flex: 1; min-width: 240px; padding: 10px 14px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      font-size: 0.9rem;
+    }
+    .tab {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+    }
+    .tab.active { background: var(--red); color: #fff; border-color: var(--red); }
+    .table-wrap {
+      overflow-x: auto; background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; background: #0f141e; }
+    tr:hover { background: rgba(255,255,255,0.02); }
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700;
+    }
+    .pill-pending { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+    .pill-done { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+    a.link { color: #60a5fa; text-decoration: none; }
+    a.link:hover { text-decoration: underline; }
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      align-items: center; justify-content: center; z-index: 50; padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      max-width: 420px; width: 100%; padding: 16px; text-align: center;
+    }
+    .modal img { max-height: 70vh; width: auto; border-radius: 8px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>@cycling_ahead <span class="badge">CLOUD SCHEDULER</span></h1>
+        <div class="card-sub" id="last-updated">Loading live schedule &amp; GitHub storage...</div>
+      </div>
+      <div class="links">
+        <a class="btn" href="https://github.com/arunmuthukumar94-byte/cycling-ahead-reels/actions" target="_blank">GitHub Actions</a>
+        <a class="btn" href="https://github.com/arunmuthukumar94-byte/cycling-ahead-reels/releases/tag/videos-v1" target="_blank">Videos Storage (videos-v1)</a>
+        <a class="btn" href="https://github.com/arunmuthukumar94-byte/cycling-ahead-reels/releases/tag/stories-v1" target="_blank">Stories Storage (stories-v1)</a>
+        <button class="btn" onclick="loadData()">Refresh</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-label">Reels Progress (29–78)</div>
+        <div class="card-value" id="reels-count">—</div>
+        <div class="card-sub" id="reels-next">Next: —</div>
+        <div class="progress-bar"><div class="progress-fill" id="reels-bar"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Pre-Reel Stories (-10 min)</div>
+        <div class="card-value" id="stories-count">—</div>
+        <div class="card-sub" id="stories-next">Next: —</div>
+        <div class="progress-bar"><div class="progress-fill" id="stories-bar"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-label">GitHub Video Storage (videos-v1)</div>
+        <div class="card-value" id="video-storage">—</div>
+        <div class="card-sub" id="video-assets">—</div>
+      </div>
+      <div class="card">
+        <div class="card-label">GitHub Story Storage (stories-v1)</div>
+        <div class="card-value" id="story-storage">—</div>
+        <div class="card-sub" id="story-assets">—</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input type="search" id="search" placeholder="Search by # or title..." oninput="renderTable()" />
+      <button class="tab active" onclick="setFilter('all', this)">All (50)</button>
+      <button class="tab" onclick="setFilter('pending', this)">Pending</button>
+      <button class="tab" onclick="setFilter('published', this)">Published</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Title &amp; File</th>
+            <th>Hook Story (-10 min)</th>
+            <th>Story Status</th>
+            <th>Reel Schedule (IST)</th>
+            <th>Reel Status</th>
+            <th>Assets</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="modal" onclick="this.classList.remove('open')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <img id="modal-img" src="" alt="Story preview" />
+      <div><button class="btn" onclick="document.getElementById('modal').classList.remove('open')">Close</button></div>
+    </div>
+  </div>
+
+  <script>
+    const OWNER = "arunmuthukumar94-byte";
+    const REPO = "cycling-ahead-reels";
+    const SCHEDULE_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/reels_schedule.json`;
+    const RELEASES_API = `https://api.github.com/repos/${OWNER}/${REPO}/releases`;
+    const VIDEO_BASE = `https://github.com/${OWNER}/${REPO}/releases/download/videos-v1`;
+    const STORY_BASE = `https://github.com/${OWNER}/${REPO}/releases/download/stories-v1`;
+
+    let scheduleData = [];
+    let currentFilter = "all";
+
+    function fmtIST(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      return d.toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit", hour12: true
+      }) + " IST";
+    }
+
+    function fmtBytes(bytes) {
+      if (!bytes) return "0 MB";
+      const gb = bytes / (1024 ** 3);
+      return gb >= 1 ? `${gb.toFixed(2)} GB` : `${(bytes / (1024 ** 2)).toFixed(1)} MB`;
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderTable();
+    }
+
+    function previewStory(url) {
+      document.getElementById("modal-img").src = url;
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function renderTable() {
+      const q = document.getElementById("search").value.toLowerCase();
+      const tbody = document.getElementById("tbody");
+      const rows = scheduleData.filter(e => {
+        if (currentFilter === "pending" && e.published) return false;
+        if (currentFilter === "published" && !e.published) return false;
+        const text = `${e.number} ${e.filename} ${e.caption}`.toLowerCase();
+        return text.includes(q);
+      });
+
+      tbody.innerHTML = rows.map(e => {
+        const title = (e.caption || "").split("\n")[0] || e.filename;
+        const sUrl = `${STORY_BASE}/${e.story_filename}`;
+        const vUrl = `${VIDEO_BASE}/${e.filename}`;
+        const sPill = e.story_published
+          ? `<span class="pill pill-done">Posted</span>`
+          : `<span class="pill pill-pending">Scheduled</span>`;
+        const rPill = e.published
+          ? `<span class="pill pill-done">Published</span>`
+          : `<span class="pill pill-pending">Scheduled</span>`;
+        return `<tr>
+          <td><strong>#${e.number}</strong></td>
+          <td><div><strong>${title}</strong></div><div class="card-sub">${e.filename}</div></td>
+          <td>${fmtIST(e.story_scheduled_ist)}</td>
+          <td>${sPill}</td>
+          <td>${fmtIST(e.scheduled_ist)}</td>
+          <td>${rPill}</td>
+          <td>
+            <a class="link" href="javascript:void(0)" onclick="previewStory('${sUrl}')">Story</a> ·
+            <a class="link" href="${vUrl}" target="_blank">Video</a>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function loadData() {
+      try {
+        const [schedRes, relRes] = await Promise.all([
+          fetch(`${SCHEDULE_URL}?t=${Date.now()}`),
+          fetch(RELEASES_API)
+        ]);
+        scheduleData = await schedRes.json();
+        const releases = await relRes.json();
+
+        const total = scheduleData.length;
+        const pubReels = scheduleData.filter(e => e.published).length;
+        const pubStories = scheduleData.filter(e => e.story_published).length;
+        const nextReel = scheduleData.find(e => !e.published);
+        const nextStory = scheduleData.find(e => !e.story_published && !e.published);
+
+        document.getElementById("reels-count").textContent = `${pubReels} / ${total}`;
+        document.getElementById("reels-bar").style.width = `${(pubReels / total) * 100}%`;
+        document.getElementById("reels-next").textContent = nextReel
+          ? `Next: #${nextReel.number} @ ${fmtIST(nextReel.scheduled_ist)}`
+          : "All reels published!";
+
+        document.getElementById("stories-count").textContent = `${pubStories} / ${total}`;
+        document.getElementById("stories-bar").style.width = `${(pubStories / total) * 100}%`;
+        document.getElementById("stories-next").textContent = nextStory
+          ? `Next: #${nextStory.number} @ ${fmtIST(nextStory.story_scheduled_ist)}`
+          : "All stories posted!";
+
+        const vRel = releases.find(r => r.tag_name === "videos-v1");
+        const sRel = releases.find(r => r.tag_name === "stories-v1");
+        if (vRel) {
+          const bytes = vRel.assets.reduce((a, b) => a + b.size, 0);
+          document.getElementById("video-storage").textContent = fmtBytes(bytes);
+          document.getElementById("video-assets").textContent = `${vRel.assets.length} MP4 files hosted`;
+        }
+        if (sRel) {
+          const bytes = sRel.assets.reduce((a, b) => a + b.size, 0);
+          document.getElementById("story-storage").textContent = fmtBytes(bytes);
+          document.getElementById("story-assets").textContent = `${sRel.assets.length} Story JPGs hosted`;
+        }
+
+        document.getElementById("last-updated").textContent = `Last refreshed: ${new Date().toLocaleTimeString()}`;
+        renderTable();
+      } catch (err) {
+        document.getElementById("last-updated").textContent = `Error loading data: ${err.message}`;
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
