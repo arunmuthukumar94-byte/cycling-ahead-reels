@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>@cycling_ahead — Reels & Story Schedule Dashboard</title>
+  <title>@cycling_ahead — Instagram &amp; YouTube Command Dashboard</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -14,183 +14,273 @@
       --red: #ef4444;
       --green: #22c55e;
       --amber: #f59e0b;
+      --blue: #3b82f6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 24px;
-      line-height: 1.5;
+      background: var(--bg); color: var(--text); padding: 24px; line-height: 1.5;
     }
-    .container { max-width: 1280px; margin: 0 auto; }
+    .container { max-width: 1320px; margin: 0 auto; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between;
       align-items: center; gap: 16px; margin-bottom: 24px;
       padding-bottom: 16px; border-bottom: 1px solid var(--border);
     }
-    h1 { font-size: 1.6rem; display: flex; align-items: center; gap: 10px; }
+    h1 { font-size: 1.55rem; display: flex; align-items: center; gap: 10px; }
     .badge {
-      background: var(--red); color: #fff; font-size: 0.75rem;
+      background: var(--red); color: #fff; font-size: 0.72rem;
       padding: 4px 10px; border-radius: 999px; font-weight: 700;
     }
-    .links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .links { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 8px; text-decoration: none;
-      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      padding: 8px 13px; border-radius: 8px; text-decoration: none;
+      font-size: 0.83rem; font-weight: 600; cursor: pointer;
     }
     .btn:hover { border-color: var(--red); }
+    .btn-primary { background: var(--red); border-color: var(--red); color: #fff; }
+    .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
     .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 16px; margin-bottom: 24px;
     }
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 12px; padding: 18px;
     }
-    .card-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
-    .card-value { font-size: 1.8rem; font-weight: 800; margin: 6px 0; }
-    .card-sub { color: var(--muted); font-size: 0.85rem; }
+    .card-label { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card-value { font-size: 1.7rem; font-weight: 800; margin: 6px 0; }
+    .card-sub { color: var(--muted); font-size: 0.82rem; }
     .progress-bar {
-      height: 8px; background: #1e293b; border-radius: 999px;
-      overflow: hidden; margin-top: 10px;
+      height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 10px;
     }
     .progress-fill { height: 100%; background: var(--red); width: 0%; transition: width 0.3s; }
-    .controls {
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
-      margin-bottom: 16px;
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    input[type="search"], input[type="text"], input[type="datetime-local"], input[type="password"], select, textarea {
+      padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0b0e14; color: var(--text); font-size: 0.88rem; width: 100%;
     }
-    input[type="search"] {
-      flex: 1; min-width: 240px; padding: 10px 14px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
-      font-size: 0.9rem;
-    }
+    input[type="search"] { flex: 1; min-width: 220px; width: auto; background: var(--card); }
     .tab {
       background: var(--card); color: var(--muted); border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.84rem;
     }
     .tab.active { background: var(--red); color: #fff; border-color: var(--red); }
     .table-wrap {
-      overflow-x: auto; background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px;
+      overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; background: #0f141e; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; background: #0f141e; }
     tr:hover { background: rgba(255,255,255,0.02); }
-    .pill {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      font-size: 0.75rem; font-weight: 700;
-    }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
     .pill-pending { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
     .pill-done { background: rgba(34, 197, 94, 0.15); color: var(--green); }
-    a.link { color: #60a5fa; text-decoration: none; }
+    .pill-yt { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    a.link { color: #60a5fa; text-decoration: none; cursor: pointer; }
     a.link:hover { text-decoration: underline; }
     .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
       align-items: center; justify-content: center; z-index: 50; padding: 20px;
     }
     .modal-bg.open { display: flex; }
     .modal {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      max-width: 420px; width: 100%; padding: 16px; text-align: center;
+      max-width: 500px; width: 100%; padding: 20px;
     }
-    .modal img { max-height: 70vh; width: auto; border-radius: 8px; margin-bottom: 12px; }
+    .modal h2 { font-size: 1.15rem; margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+    .status-msg { margin-top: 10px; font-size: 0.83rem; color: var(--amber); }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <h1>@cycling_ahead <span class="badge">CLOUD SCHEDULER</span></h1>
-        <div class="card-sub" id="last-updated">Loading live schedule &amp; GitHub storage...</div>
+        <h1>@cycling_ahead <span class="badge">IG + YOUTUBE CLOUD</span></h1>
+        <div class="card-sub" id="last-updated">Loading live schedules &amp; GitHub storage...</div>
       </div>
       <div class="links">
-        <a class="btn" href="https://github.com/arunmuthukumar94-byte/cycling-ahead-reels/actions" target="_blank">GitHub Actions</a>
-        <a class="btn" href="https://github.com/arunmuthukumar94-byte/cycling-ahead-reels/releases/tag/videos-v1" target="_blank">Videos Storage (videos-v1)</a>
-        <a class="btn" href="https://github.com/arunmuthukumar94-byte/cycling-ahead-reels/releases/tag/stories-v1" target="_blank">Stories Storage (stories-v1)</a>
+        <button class="btn btn-primary" onclick="openUploadModal()">+ Upload Story / Reel</button>
+        <button class="btn btn-blue" onclick="syncYouTubeNow()">Sync YouTube Now</button>
+        <button class="btn" onclick="openTokenModal()" id="pat-btn">GitHub Token</button>
+        <a class="btn" href="https://github.com/arunmuthukumar94-byte/cycling-ahead-reels/actions" target="_blank">Actions</a>
+        <a class="btn" href="https://github.com/arunmuthukumar94-byte/cycling-ahead-reels/releases" target="_blank">Releases</a>
         <button class="btn" onclick="loadData()">Refresh</button>
       </div>
     </header>
 
     <div class="grid">
       <div class="card">
-        <div class="card-label">Reels Progress (29–78)</div>
+        <div class="card-label">Instagram Reels (Jan 12–28)</div>
         <div class="card-value" id="reels-count">—</div>
         <div class="card-sub" id="reels-next">Next: —</div>
         <div class="progress-bar"><div class="progress-fill" id="reels-bar"></div></div>
       </div>
       <div class="card">
-        <div class="card-label">Pre-Reel Stories (-10 min)</div>
+        <div class="card-label">Instagram Stories (Dec 18–Jan 28)</div>
         <div class="card-value" id="stories-count">—</div>
         <div class="card-sub" id="stories-next">Next: —</div>
         <div class="progress-bar"><div class="progress-fill" id="stories-bar"></div></div>
       </div>
       <div class="card">
-        <div class="card-label">GitHub Video Storage (videos-v1)</div>
-        <div class="card-value" id="video-storage">—</div>
-        <div class="card-sub" id="video-assets">—</div>
+        <div class="card-label">YouTube Schedule (Through Feb 10)</div>
+        <div class="card-value" id="yt-count">—</div>
+        <div class="card-sub" id="yt-next">Latest: —</div>
       </div>
       <div class="card">
-        <div class="card-label">GitHub Story Storage (stories-v1)</div>
-        <div class="card-value" id="story-storage">—</div>
-        <div class="card-sub" id="story-assets">—</div>
+        <div class="card-label">GitHub Storage (Videos + Stories)</div>
+        <div class="card-value" id="total-storage">—</div>
+        <div class="card-sub" id="storage-detail">—</div>
       </div>
     </div>
 
     <div class="controls">
-      <input type="search" id="search" placeholder="Search by # or title..." oninput="renderTable()" />
-      <button class="tab active" onclick="setFilter('all', this)">Reels &amp; Stories (50)</button>
-      <button class="tab" onclick="setFilter('yt_stories', this)">Dec 18–Jan 11 Stories (19)</button>
-      <button class="tab" onclick="setFilter('pending', this)">Pending</button>
-      <button class="tab" onclick="setFilter('published', this)">Published</button>
+      <input type="search" id="search" placeholder="Search by #, title, or YouTube ID..." oninput="renderTable()" />
+      <button class="tab active" onclick="setFilter('all', this)">IG Reels &amp; Stories</button>
+      <button class="tab" onclick="setFilter('yt_stories', this)">Dec 18–Jan 11 Stories</button>
+      <button class="tab" onclick="setFilter('youtube', this)">YouTube (Through Feb 10)</button>
+      <button class="tab" onclick="setFilter('pending', this)">IG Pending</button>
+      <button class="tab" onclick="setFilter('published', this)">IG Published</button>
     </div>
 
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Title &amp; File</th>
-            <th>Hook Story (-10 min)</th>
-            <th>Story Status</th>
-            <th>Reel Schedule (IST)</th>
-            <th>Reel Status</th>
-            <th>Assets</th>
-          </tr>
-        </thead>
+        <thead id="thead"></thead>
         <tbody id="tbody"></tbody>
       </table>
     </div>
   </div>
 
-  <div class="modal-bg" id="modal" onclick="this.classList.remove('open')">
-    <div class="modal" onclick="event.stopPropagation()">
-      <img id="modal-img" src="" alt="Story preview" />
-      <div><button class="btn" onclick="document.getElementById('modal').classList.remove('open')">Close</button></div>
+  <!-- Story Preview Modal -->
+  <div class="modal-bg" id="preview-modal" onclick="this.classList.remove('open')">
+    <div class="modal" style="text-align:center; max-width:420px;" onclick="event.stopPropagation()">
+      <img id="modal-img" src="" alt="Story preview" style="max-height:70vh; width:auto; border-radius:8px; margin-bottom:12px;" />
+      <div><button class="btn" onclick="document.getElementById('preview-modal').classList.remove('open')">Close</button></div>
+    </div>
+  </div>
+
+  <!-- GitHub PAT Settings Modal -->
+  <div class="modal-bg" id="token-modal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal">
+      <h2>GitHub Personal Access Token (Browser-Only)</h2>
+      <p class="card-sub" style="margin-bottom:12px;">
+        Stored only in your browser's <code>localStorage</code> to upload Stories/Reels to GitHub Releases and manage YouTube/GitHub Actions from this page. Needs <code>repo</code> &amp; <code>workflow</code> scope.
+      </p>
+      <div class="field">
+        <label>GitHub Token (ghp_... or github_pat_...)</label>
+        <input type="password" id="pat-input" placeholder="Paste your GitHub PAT here" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="clearPat()">Clear</button>
+        <button class="btn btn-primary" onclick="savePat()">Save Token</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Story / Reel Modal -->
+  <div class="modal-bg" id="upload-modal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal">
+      <h2>Upload &amp; Schedule Story or Reel</h2>
+      <div class="field">
+        <label>Type</label>
+        <select id="up-type">
+          <option value="story">Instagram Story Only (.jpg / .jpeg)</option>
+          <option value="reel">Instagram Reel (.mp4 / .mov)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Media File</label>
+        <input type="file" id="up-file" accept=".jpg,.jpeg,.mp4,.mov" />
+      </div>
+      <div class="field">
+        <label>Title / Caption</label>
+        <textarea id="up-caption" rows="3" placeholder="Hook title &amp; hashtags..."></textarea>
+      </div>
+      <div class="field">
+        <label>Schedule Date &amp; Time (IST) — leave blank to Post Now</label>
+        <input type="datetime-local" id="up-dt" />
+      </div>
+      <div class="status-msg" id="up-status"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="document.getElementById('upload-modal').classList.remove('open')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitUpload()">Upload &amp; Schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit YouTube Video Modal -->
+  <div class="modal-bg" id="yt-modal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal">
+      <h2>Edit / Reschedule YouTube Video</h2>
+      <input type="hidden" id="yt-edit-id" />
+      <div class="field">
+        <label>Title</label>
+        <input type="text" id="yt-edit-title" />
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea id="yt-edit-desc" rows="4"></textarea>
+      </div>
+      <div class="field">
+        <label>Reschedule Time (IST, optional)</label>
+        <input type="datetime-local" id="yt-edit-dt" />
+      </div>
+      <div class="status-msg" id="yt-status"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="document.getElementById('yt-modal').classList.remove('open')">Cancel</button>
+        <button class="btn btn-blue" onclick="submitYtEdit()">Update YouTube</button>
+      </div>
     </div>
   </div>
 
   <script>
     const OWNER = "arunmuthukumar94-byte";
     const REPO = "cycling-ahead-reels";
-    const SCHEDULE_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/reels_schedule.json`;
-    const YT_STORIES_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/stories_only_schedule.json`;
-    const RELEASES_API = `https://api.github.com/repos/${OWNER}/${REPO}/releases`;
+    const RAW_BASE = `https://raw.githubusercontent.com/${OWNER}/${REPO}/main`;
+    const API_BASE = `https://api.github.com/repos/${OWNER}/${REPO}`;
     const VIDEO_BASE = `https://github.com/${OWNER}/${REPO}/releases/download/videos-v1`;
     const STORY_BASE = `https://github.com/${OWNER}/${REPO}/releases/download/stories-v1`;
 
     let scheduleData = [];
     let ytStoriesData = [];
+    let youtubeData = [];
+    let releasesCache = [];
     let currentFilter = "all";
+
+    function getPat() { return localStorage.getItem("gh_pat") || ""; }
+    function updatePatBtn() {
+      document.getElementById("pat-btn").textContent = getPat() ? "GitHub Token ✓" : "Set GitHub Token";
+    }
+    function openTokenModal() {
+      document.getElementById("pat-input").value = getPat();
+      document.getElementById("token-modal").classList.add("open");
+    }
+    function savePat() {
+      localStorage.setItem("gh_pat", document.getElementById("pat-input").value.trim());
+      updatePatBtn();
+      document.getElementById("token-modal").classList.remove("open");
+    }
+    function clearPat() {
+      localStorage.removeItem("gh_pat");
+      updatePatBtn();
+      document.getElementById("token-modal").classList.remove("open");
+    }
+
+    function requirePat() {
+      const pat = getPat();
+      if (!pat) { openTokenModal(); throw new Error("Set your GitHub Token first."); }
+      return pat;
+    }
 
     function fmtIST(iso) {
       if (!iso) return "—";
       const d = new Date(iso);
       return d.toLocaleString("en-IN", {
-        timeZone: "Asia/Kolkata",
-        day: "2-digit", month: "short", year: "numeric",
+        timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric",
         hour: "2-digit", minute: "2-digit", hour12: true
       }) + " IST";
     }
@@ -210,53 +300,180 @@
 
     function previewStory(url) {
       document.getElementById("modal-img").src = url;
-      document.getElementById("modal").classList.add("open");
+      document.getElementById("preview-modal").classList.add("open");
+    }
+
+    function openUploadModal() {
+      requirePat();
+      document.getElementById("up-status").textContent = "";
+      document.getElementById("upload-modal").classList.add("open");
+    }
+
+    function openYtEdit(vid) {
+      requirePat();
+      const item = youtubeData.find(x => x.video_id === vid);
+      if (!item) return;
+      document.getElementById("yt-edit-id").value = vid;
+      document.getElementById("yt-edit-title").value = item.title;
+      document.getElementById("yt-edit-desc").value = item.description;
+      document.getElementById("yt-edit-dt").value = "";
+      document.getElementById("yt-status").textContent = "";
+      document.getElementById("yt-modal").classList.add("open");
+    }
+
+    async function ghFetch(url, opts = {}) {
+      const pat = requirePat();
+      const res = await fetch(url, {
+        ...opts,
+        headers: { Authorization: `Bearer ${pat}`, Accept: "application/vnd.github+json", ...(opts.headers || {}) }
+      });
+      if (!res.ok) throw new Error(`GitHub API ${res.status}: ${await res.text()}`);
+      return res.status === 204 ? null : res.json();
+    }
+
+    async function syncYouTubeNow() {
+      try {
+        await ghFetch(`${API_BASE}/actions/workflows/sync_youtube.yml/dispatches`, {
+          method: "POST", body: JSON.stringify({ ref: "main" })
+        });
+        alert("YouTube sync workflow triggered! Refresh in ~20 seconds to see updates.");
+      } catch (e) { alert(e.message); }
+    }
+
+    async function submitYtEdit() {
+      const st = document.getElementById("yt-status");
+      try {
+        const vid = document.getElementById("yt-edit-id").value;
+        const title = document.getElementById("yt-edit-title").value;
+        const description = document.getElementById("yt-edit-desc").value;
+        const dtVal = document.getElementById("yt-edit-dt").value;
+        const publish_at_ist = dtVal ? dtVal.replace("T", " ") : "";
+        st.textContent = "Dispatching YouTube update workflow...";
+        await ghFetch(`${API_BASE}/actions/workflows/update_youtube.yml/dispatches`, {
+          method: "POST",
+          body: JSON.stringify({ ref: "main", inputs: { video_id: vid, title, description, publish_at_ist } })
+        });
+        st.textContent = "Update triggered! Refresh in ~25 seconds to see updated YouTube schedule.";
+      } catch (e) { st.textContent = e.message; }
+    }
+
+    async function submitUpload() {
+      const st = document.getElementById("up-status");
+      try {
+        const type = document.getElementById("up-type").value;
+        const file = document.getElementById("up-file").files[0];
+        const caption = document.getElementById("up-caption").value.trim();
+        const dtVal = document.getElementById("up-dt").value;
+        if (!file) throw new Error("Please select a file.");
+
+        const tag = type === "story" ? "stories-v1" : "videos-v1";
+        const rel = releasesCache.find(r => r.tag_name === tag);
+        if (!rel) throw new Error(`Release ${tag} not found.`);
+
+        st.textContent = `Uploading ${file.name} (${fmtBytes(file.size)}) to ${tag}...`;
+        const uploadUrl = `https://uploads.github.com/repos/${OWNER}/${REPO}/releases/${rel.id}/assets?name=${encodeURIComponent(file.name)}`;
+        const pat = requirePat();
+        const upRes = await fetch(uploadUrl, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${pat}`, "Content-Type": file.type || "application/octet-stream" },
+          body: file
+        });
+        if (!upRes.ok) throw new Error(`Upload failed (${upRes.status}): ${await upRes.text()}`);
+
+        const isoIst = dtVal ? `${dtVal}:00+05:30` : new Date().toISOString();
+        const jsonPath = type === "story" ? "stories_only_schedule.json" : "reels_schedule.json";
+        st.textContent = `Updating ${jsonPath}...`;
+        const fileMeta = await ghFetch(`${API_BASE}/contents/${jsonPath}`);
+        const currentArr = JSON.parse(decodeURIComponent(escape(atob(fileMeta.content.replace(/\n/g, "")))));
+        const nextNum = currentArr.length ? Math.max(...currentArr.map(x => x.number)) + 1 : 1;
+
+        if (type === "story") {
+          currentArr.push({
+            number: nextNum, title: caption || file.name, story_filename: file.name,
+            video_scheduled_ist: isoIst, story_scheduled_ist: isoIst,
+            story_published: false, ig_story_media_id: null
+          });
+        } else {
+          currentArr.push({
+            number: nextNum, filename: file.name, local_path: `videos/${file.name}`,
+            scheduled_ist: isoIst, caption: caption || file.name,
+            published: false, ig_media_id: null, story_published: true
+          });
+        }
+
+        const updatedB64 = btoa(unescape(encodeURIComponent(JSON.stringify(currentArr, null, 2))));
+        await ghFetch(`${API_BASE}/contents/${jsonPath}`, {
+          method: "PUT",
+          body: JSON.stringify({ message: `Add ${file.name} via dashboard`, content: updatedB64, sha: fileMeta.sha })
+        });
+
+        if (!dtVal) {
+          st.textContent = "Triggering immediate publish workflow...";
+          await ghFetch(`${API_BASE}/actions/workflows/publish_reels.yml/dispatches`, {
+            method: "POST", body: JSON.stringify({ ref: "main", inputs: { dry_run: "false" } })
+          });
+        }
+        st.textContent = "Done! Refreshing dashboard...";
+        setTimeout(() => { document.getElementById("upload-modal").classList.remove("open"); loadData(); }, 1500);
+      } catch (e) { st.textContent = e.message; }
     }
 
     function renderTable() {
       const q = document.getElementById("search").value.toLowerCase();
+      const thead = document.getElementById("thead");
       const tbody = document.getElementById("tbody");
 
-      if (currentFilter === "yt_stories") {
-        const rows = ytStoriesData.filter(e => `${e.number} ${e.title} ${e.story_filename}`.toLowerCase().includes(q));
+      if (currentFilter === "youtube") {
+        thead.innerHTML = `<tr><th>Video ID</th><th>YouTube Title</th><th>Schedule / Published (IST)</th><th>Status</th><th>Actions</th></tr>`;
+        const rows = youtubeData.filter(e => `${e.video_id} ${e.title}`.toLowerCase().includes(q));
         tbody.innerHTML = rows.map(e => {
-          const sUrl = `${STORY_BASE}/${e.story_filename}`;
-          const sPill = e.story_published
-            ? `<span class="pill pill-done">Posted</span>`
-            : `<span class="pill pill-pending">Scheduled</span>`;
+          const pill = e.is_scheduled
+            ? `<span class="pill pill-pending">Scheduled</span>`
+            : `<span class="pill pill-yt">${e.privacy_status}</span>`;
           return `<tr>
-            <td><strong>YT-${e.number}</strong></td>
-            <td><div><strong>${e.title}</strong></div><div class="card-sub">${e.story_filename} (Story Only)</div></td>
-            <td>${fmtIST(e.story_scheduled_ist)}</td>
-            <td>${sPill}</td>
-            <td>${fmtIST(e.video_scheduled_ist)} (YouTube)</td>
-            <td><span class="pill pill-pending">Story Only</span></td>
+            <td><code>${e.video_id}</code></td>
+            <td><strong>${e.title}</strong></td>
+            <td>${fmtIST(e.publish_at_ist)}</td>
+            <td>${pill}</td>
             <td>
-              <a class="link" href="javascript:void(0)" onclick="previewStory('${sUrl}')">Story</a> ·
-              <a class="link" href="https://youtu.be/${e.youtube_id}" target="_blank">YouTube</a>
+              <a class="link" href="https://youtu.be/${e.video_id}" target="_blank">Watch</a> ·
+              <a class="link" onclick="openYtEdit('${e.video_id}')">Edit / Reschedule</a>
             </td>
           </tr>`;
         }).join("");
         return;
       }
 
+      if (currentFilter === "yt_stories") {
+        thead.innerHTML = `<tr><th>#</th><th>Title &amp; File</th><th>Story Time (IST)</th><th>Story Status</th><th>YouTube Time</th><th>Actions</th></tr>`;
+        const rows = ytStoriesData.filter(e => `${e.number} ${e.title} ${e.story_filename}`.toLowerCase().includes(q));
+        tbody.innerHTML = rows.map(e => {
+          const sUrl = `${STORY_BASE}/${e.story_filename}`;
+          const sPill = e.story_published ? `<span class="pill pill-done">Posted</span>` : `<span class="pill pill-pending">Scheduled</span>`;
+          return `<tr>
+            <td><strong>YT-${e.number}</strong></td>
+            <td><div><strong>${e.title}</strong></div><div class="card-sub">${e.story_filename}</div></td>
+            <td>${fmtIST(e.story_scheduled_ist)}</td>
+            <td>${sPill}</td>
+            <td>${fmtIST(e.video_scheduled_ist)}</td>
+            <td><a class="link" onclick="previewStory('${sUrl}')">Preview Story</a> · <a class="link" href="https://youtu.be/${e.youtube_id}" target="_blank">YouTube</a></td>
+          </tr>`;
+        }).join("");
+        return;
+      }
+
+      thead.innerHTML = `<tr><th>#</th><th>Title &amp; File</th><th>Hook Story (-10 min)</th><th>Story Status</th><th>Reel Schedule (IST)</th><th>Reel Status</th><th>Assets</th></tr>`;
       const rows = scheduleData.filter(e => {
         if (currentFilter === "pending" && e.published) return false;
         if (currentFilter === "published" && !e.published) return false;
-        const text = `${e.number} ${e.filename} ${e.caption}`.toLowerCase();
-        return text.includes(q);
+        return `${e.number} ${e.filename} ${e.caption}`.toLowerCase().includes(q);
       });
-
       tbody.innerHTML = rows.map(e => {
         const title = (e.caption || "").split("\n")[0] || e.filename;
         const sUrl = `${STORY_BASE}/${e.story_filename}`;
         const vUrl = `${VIDEO_BASE}/${e.filename}`;
-        const sPill = e.story_published
-          ? `<span class="pill pill-done">Posted</span>`
-          : `<span class="pill pill-pending">Scheduled</span>`;
-        const rPill = e.published
-          ? `<span class="pill pill-done">Published</span>`
-          : `<span class="pill pill-pending">Scheduled</span>`;
+        const sPill = e.story_published ? `<span class="pill pill-done">Posted</span>` : `<span class="pill pill-pending">Scheduled</span>`;
+        const rPill = e.published ? `<span class="pill pill-done">Published</span>` : `<span class="pill pill-pending">Scheduled</span>`;
         return `<tr>
           <td><strong>#${e.number}</strong></td>
           <td><div><strong>${title}</strong></div><div class="card-sub">${e.filename}</div></td>
@@ -264,24 +481,24 @@
           <td>${sPill}</td>
           <td>${fmtIST(e.scheduled_ist)}</td>
           <td>${rPill}</td>
-          <td>
-            <a class="link" href="javascript:void(0)" onclick="previewStory('${sUrl}')">Story</a> ·
-            <a class="link" href="${vUrl}" target="_blank">Video</a>
-          </td>
+          <td><a class="link" onclick="previewStory('${sUrl}')">Story</a> · <a class="link" href="${vUrl}" target="_blank">Video</a></td>
         </tr>`;
       }).join("");
     }
 
     async function loadData() {
+      updatePatBtn();
       try {
-        const [schedRes, ytRes, relRes] = await Promise.all([
-          fetch(`${SCHEDULE_URL}?t=${Date.now()}`),
-          fetch(`${YT_STORIES_URL}?t=${Date.now()}`),
-          fetch(RELEASES_API)
+        const [schedRes, ytStRes, ytRes, relRes] = await Promise.all([
+          fetch(`${RAW_BASE}/reels_schedule.json?t=${Date.now()}`),
+          fetch(`${RAW_BASE}/stories_only_schedule.json?t=${Date.now()}`),
+          fetch(`${RAW_BASE}/youtube_schedule.json?t=${Date.now()}`),
+          fetch(`${API_BASE}/releases`)
         ]);
         scheduleData = await schedRes.json();
-        ytStoriesData = ytRes.ok ? await ytRes.json() : [];
-        const releases = await relRes.json();
+        ytStoriesData = ytStRes.ok ? await ytStRes.json() : [];
+        youtubeData = ytRes.ok ? await ytRes.json() : [];
+        releasesCache = await relRes.json();
 
         const total = scheduleData.length;
         const pubReels = scheduleData.filter(e => e.published).length;
@@ -292,28 +509,22 @@
 
         document.getElementById("reels-count").textContent = `${pubReels} / ${total}`;
         document.getElementById("reels-bar").style.width = `${(pubReels / total) * 100}%`;
-        document.getElementById("reels-next").textContent = nextReel
-          ? `Next: #${nextReel.number} @ ${fmtIST(nextReel.scheduled_ist)}`
-          : "All reels published!";
+        document.getElementById("reels-next").textContent = nextReel ? `Next: #${nextReel.number} @ ${fmtIST(nextReel.scheduled_ist)}` : "All reels published!";
 
         document.getElementById("stories-count").textContent = `${pubStories} / ${totalStories}`;
         document.getElementById("stories-bar").style.width = `${(pubStories / totalStories) * 100}%`;
-        document.getElementById("stories-next").textContent = nextStory
-          ? `Next: ${nextStory.story_filename} @ ${fmtIST(nextStory.story_scheduled_ist)}`
-          : "All stories posted!";
+        document.getElementById("stories-next").textContent = nextStory ? `Next: ${nextStory.story_filename} @ ${fmtIST(nextStory.story_scheduled_ist)}` : "All stories posted!";
 
-        const vRel = releases.find(r => r.tag_name === "videos-v1");
-        const sRel = releases.find(r => r.tag_name === "stories-v1");
-        if (vRel) {
-          const bytes = vRel.assets.reduce((a, b) => a + b.size, 0);
-          document.getElementById("video-storage").textContent = fmtBytes(bytes);
-          document.getElementById("video-assets").textContent = `${vRel.assets.length} MP4 files hosted`;
-        }
-        if (sRel) {
-          const bytes = sRel.assets.reduce((a, b) => a + b.size, 0);
-          document.getElementById("story-storage").textContent = fmtBytes(bytes);
-          document.getElementById("story-assets").textContent = `${sRel.assets.length} Story JPGs hosted`;
-        }
+        const ytSched = youtubeData.filter(x => x.is_scheduled).length;
+        document.getElementById("yt-count").textContent = `${ytSched} Scheduled`;
+        document.getElementById("yt-next").textContent = youtubeData.length ? `Latest: ${fmtIST(youtubeData[0].publish_at_ist)}` : "No YouTube data";
+
+        const vRel = releasesCache.find(r => r.tag_name === "videos-v1");
+        const sRel = releasesCache.find(r => r.tag_name === "stories-v1");
+        const vBytes = vRel ? vRel.assets.reduce((a, b) => a + b.size, 0) : 0;
+        const sBytes = sRel ? sRel.assets.reduce((a, b) => a + b.size, 0) : 0;
+        document.getElementById("total-storage").textContent = fmtBytes(vBytes + sBytes);
+        document.getElementById("storage-detail").textContent = `${vRel ? vRel.assets.length : 0} Videos + ${sRel ? sRel.assets.length : 0} Stories`;
 
         document.getElementById("last-updated").textContent = `Last refreshed: ${new Date().toLocaleTimeString()}`;
         renderTable();

@@ -1,0 +1,48 @@
+name: Update YouTube Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "YouTube Video ID"
+        required: true
+      title:
+        description: "New Title (leave blank to keep current)"
+        required: false
+        default: ""
+      description:
+        description: "New Description (leave blank to keep current)"
+        required: false
+        default: ""
+      publish_at_ist:
+        description: "New Schedule Time IST (YYYY-MM-DD HH:MM, optional)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Google API client
+        run: pip install google-api-python-client google-auth
+      - name: Update YouTube video & re-sync
+        env:
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+        run: |
+          python update_youtube_video.py \
+            --video-id "${{ github.event.inputs.video_id }}" \
+            --title "${{ github.event.inputs.title }}" \
+            --description "${{ github.event.inputs.description }}" \
+            --publish-at-ist "${{ github.event.inputs.publish_at_ist }}"
+      - name: Commit updated youtube_schedule.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet youtube_schedule.json || (git add youtube_schedule.json && git commit -m "chore: update YouTube video ${{ github.event.inputs.video_id }}" && git push)
