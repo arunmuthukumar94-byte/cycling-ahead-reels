@@ -1,0 +1,57 @@
+name: Post Single IG Community Item
+
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Day number (1-52) from community_posts_plan.json"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Publish Day ${{ github.event.inputs.day }} to Instagram
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          BASE_COMMUNITY_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/community-v1
+          DAY_NUM: ${{ github.event.inputs.day }}
+        run: |
+          python - << 'PY'
+          import json, os
+          from datetime import datetime, timedelta, timezone
+          from instagram_reels_publisher import create_image_container_from_url, load_config, publish_container, wait_for_container
+          from cloud_reels_scheduler import format_ig_community_caption, get_runtime_config
+
+          IST = timezone(timedelta(hours=5, minutes=30))
+          day_num = int(os.environ["DAY_NUM"])
+          c_base = os.environ["BASE_COMMUNITY_URL"].rstrip("/")
+          cfg = get_runtime_config()
+
+          items = json.load(open("community_posts_plan.json", encoding="utf-8"))
+          item = next((x for x in items if x["day"] == day_num), None)
+          if not item:
+              raise RuntimeError(f"Day {day_num} not found")
+          img_name = item["image_files"][0] if item.get("image_files") else item.get("ig_card_filename")
+          cid = create_image_container_from_url(cfg, f"{c_base}/{img_name}", format_ig_community_caption(item))
+          wait_for_container(cfg, cid, poll_interval=5, timeout_sec=180)
+          mid = publish_container(cfg, cid)
+          item["ig_published"] = True
+          item["ig_media_id"] = mid
+          item["ig_published_at_ist"] = datetime.now(IST).isoformat()
+          json.dump(items, open("community_posts_plan.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+          print(f"Published Day {day_num} to Instagram! Media ID: {mid}")
+          PY
+      - name: Commit updated community_posts_plan.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet community_posts_plan.json || (git add community_posts_plan.json && git commit -m "chore: post IG community day ${{ github.event.inputs.day }}" && git push)

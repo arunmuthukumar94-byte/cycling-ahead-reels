@@ -338,6 +338,16 @@
       return res.status === 204 ? null : res.json();
     }
 
+    async function postCommunityToIg(dayNum) {
+      try {
+        await ghFetch(`${API_BASE}/actions/workflows/post_community_now.yml/dispatches`, {
+          method: "POST",
+          body: JSON.stringify({ ref: "main", inputs: { day: String(dayNum) } })
+        });
+        alert(`Day ${dayNum} queued to post on Instagram! Refresh in ~20 seconds.`);
+      } catch (e) { alert(e.message); }
+    }
+
     async function syncYouTubeNow() {
       try {
         await ghFetch(`${API_BASE}/actions/workflows/sync_youtube.yml/dispatches`, {
@@ -438,13 +448,14 @@
           const optsHtml = (e.options || []).map((o, i) => `<div class="card-sub">${i === e.correct_index ? "✅ " : "• "}${o}</div>`).join("");
           const igPill = e.ig_published ? `<span class="pill pill-done">IG Posted</span>` : `<span class="pill pill-pending">IG Scheduled</span>`;
           const copyPayload = encodeURIComponent(e.text + (e.options && e.options.length ? "\n\n" + e.options.join("\n") : "") + (e.explanation ? "\n\nAnswer: " + e.explanation : ""));
+          const igBtn = e.ig_published ? "" : ` · <a class="link" onclick="postCommunityToIg(${e.day})">Post to IG Now</a>`;
           return `<tr>
             <td><strong>Day ${e.day}</strong></td>
             <td><span class="pill pill-yt">${e.type_label}</span></td>
             <td><div><strong>${e.text.split("\n")[0]}</strong></div>${optsHtml}</td>
             <td>${fmtIST(e.scheduled_ist)}</td>
             <td>${igPill}</td>
-            <td>${imgLinks} · <a class="link" onclick="navigator.clipboard.writeText(decodeURIComponent('${copyPayload}'))">Copy</a></td>
+            <td>${imgLinks} · <a class="link" onclick="navigator.clipboard.writeText(decodeURIComponent('${copyPayload}'))">Copy</a>${igBtn} · <a class="link" href="https://studio.youtube.com/" target="_blank">YT Studio</a></td>
           </tr>`;
         }).join("");
         return;
