@@ -40,6 +40,8 @@ jobs:
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BASE_VIDEO_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/videos-v1
           BASE_STORY_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/stories-v1
           BASE_COMMUNITY_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/community-v1

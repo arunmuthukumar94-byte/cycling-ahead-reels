@@ -7,9 +7,11 @@ from datetime import datetime, timedelta, timezone
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
+from telegram_notify import send_telegram
 
 SCOPES = ["https://www.googleapis.com/auth/youtube"]
 OUTPUT_FILE = "youtube_schedule.json"
+NOTIFIED_FILE = "telegram_notified_yt.json"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 
@@ -73,6 +75,27 @@ def main() -> None:
             )
 
     items.sort(key=lambda x: x["publish_at_ist"], reverse=True)
+
+    # Notify Telegram if a previously private/scheduled video just went public
+    old_map = {}
+    if os.path.exists(OUTPUT_FILE):
+        with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+            old_map = {x["video_id"]: x for x in json.load(f)}
+    notified = set()
+    if os.path.exists(NOTIFIED_FILE):
+        with open(NOTIFIED_FILE, "r", encoding="utf-8") as f:
+            notified = set(json.load(f))
+
+    for it in items:
+        vid = it["video_id"]
+        prev = old_map.get(vid)
+        if it["privacy_status"] == "public" and prev and prev.get("privacy_status") != "public" and vid not in notified:
+            if send_telegram(f"YouTube Video Live (Tamil Infographic)\n{it['title']}\nhttps://youtu.be/{vid}"):
+                notified.add(vid)
+
+    with open(NOTIFIED_FILE, "w", encoding="utf-8") as f:
+        json.dump(sorted(notified), f, indent=2)
+
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(items, f, indent=2, ensure_ascii=False)
     print(f"Synced {len(items)} YouTube videos to {OUTPUT_FILE}.")

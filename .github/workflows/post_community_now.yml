@@ -22,6 +22,8 @@ jobs:
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BASE_COMMUNITY_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/community-v1
           DAY_NUM: ${{ github.event.inputs.day }}
         run: |
@@ -30,6 +32,7 @@ jobs:
           from datetime import datetime, timedelta, timezone
           from instagram_reels_publisher import create_image_container_from_url, load_config, publish_container, wait_for_container
           from cloud_reels_scheduler import format_ig_community_caption, get_runtime_config
+          from telegram_notify import get_ig_permalink, send_telegram
 
           IST = timezone(timedelta(hours=5, minutes=30))
           day_num = int(os.environ["DAY_NUM"])
@@ -49,6 +52,8 @@ jobs:
           item["ig_published_at_ist"] = datetime.now(IST).isoformat()
           json.dump(items, open("community_posts_plan.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
           print(f"Published Day {day_num} to Instagram! Media ID: {mid}")
+          link = get_ig_permalink(cfg, mid)
+          send_telegram(f"Instagram {item['type_label']} Posted (@cycling_ahead)\n{item['text'].splitlines()[0]}\n{link}")
           PY
       - name: Commit updated community_posts_plan.json
         run: |

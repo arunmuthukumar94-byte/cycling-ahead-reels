@@ -13,6 +13,7 @@ from instagram_reels_publisher import (
     publish_container,
     wait_for_container,
 )
+from telegram_notify import get_ig_permalink, send_telegram
 
 SCHEDULE_FILE = "reels_schedule.json"
 STORIES_ONLY_FILE = "stories_only_schedule.json"
@@ -71,6 +72,11 @@ def process_stories_only(
             entry["ig_story_media_id"] = mid
             entry["story_published_at_ist"] = datetime.now(IST).isoformat()
             print(f"  -> Published Story! Media ID: {mid}")
+            link = get_ig_permalink(cfg, mid, is_story=True)
+            title = (entry.get("caption") or "").splitlines()[0] or entry["filename"]
+            send_telegram(f"Instagram Pre-Reel Story Posted (@cycling_ahead)\n{title}\n{link}")
+            link = get_ig_permalink(cfg, mid, is_story=True)
+            send_telegram(f"Instagram Story Posted (@cycling_ahead)\n{entry['title']}\n{link}")
         count += 1
 
     if not dry_run and count > 0:
@@ -136,6 +142,9 @@ def process_community_posts(
             item["ig_media_id"] = mid
             item["ig_published_at_ist"] = datetime.now(IST).isoformat()
             print(f"  -> Published IG Community Post! Media ID: {mid}")
+            link = get_ig_permalink(cfg, mid)
+            title = item["text"].splitlines()[0]
+            send_telegram(f"Instagram {item['type_label']} Posted (@cycling_ahead)\n{title}\n{link}")
         count += 1
 
     if not dry_run and count > 0:
@@ -203,6 +212,11 @@ def run_due_items(
             entry["ig_story_media_id"] = mid
             entry["story_published_at_ist"] = datetime.now(IST).isoformat()
             print(f"  -> Published Story! Media ID: {mid}")
+            link = get_ig_permalink(cfg, mid, is_story=True)
+            title = (entry.get("caption") or "").splitlines()[0] or entry["filename"]
+            send_telegram(f"Instagram Pre-Reel Story Posted (@cycling_ahead)\n{title}\n{link}")
+            link = get_ig_permalink(cfg, mid, is_story=True)
+            send_telegram(f"Instagram Story Posted (@cycling_ahead)\n{entry['title']}\n{link}")
         reel_actions += 1
 
     # 2. Check due Reels (Jan 12 - Jan 28)
@@ -230,6 +244,9 @@ def run_due_items(
             entry["ig_media_id"] = mid
             entry["published_at_ist"] = datetime.now(IST).isoformat()
             print(f"  -> Published Reel! Media ID: {mid}")
+            link = get_ig_permalink(cfg, mid)
+            title = (entry.get("caption") or "").splitlines()[0] or entry["filename"]
+            send_telegram(f"Instagram Reel Live (@cycling_ahead)\n{title}\n{link}")
         reel_actions += 1
 
     if not dry_run and reel_actions > 0:

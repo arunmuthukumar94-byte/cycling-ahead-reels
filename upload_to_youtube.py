@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 from googleapiclient.http import MediaFileUpload
 from sync_youtube_to_dashboard import get_youtube_service, main as sync_main
+from telegram_notify import send_telegram
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -39,7 +40,10 @@ def main() -> None:
     media = MediaFileUpload(args.video_file, chunksize=-1, resumable=True)
     req = yt.videos().insert(part="snippet,status", body=body, media_body=media)
     resp = req.execute()
-    print(f"Uploaded to YouTube! Video ID: {resp['id']}")
+    vid = resp["id"]
+    print(f"Uploaded to YouTube! Video ID: {vid}")
+    status_label = f"Scheduled ({args.publish_at_ist})" if "publishAt" in status_body else "Live Now"
+    send_telegram(f"YouTube Video {status_label} (Tamil Infographic)\n{args.title[:100]}\nhttps://youtu.be/{vid}")
     sync_main()
 
 
