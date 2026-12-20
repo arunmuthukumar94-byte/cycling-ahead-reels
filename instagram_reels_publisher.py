@@ -216,6 +216,22 @@ def create_story_container_from_url(cfg: dict, image_url: str) -> str:
     return resp["id"]
 
 
+def create_image_container_from_url(cfg: dict, image_url: str, caption: str) -> str:
+    """Create a Feed Image post container from a publicly accessible JPEG URL."""
+    v = cfg.get("graph_api_version", "v22.0")
+    uid = cfg["ig_user_id"]
+    resp = api_request(
+        f"https://graph.facebook.com/{v}/{uid}/media",
+        method="POST",
+        params={
+            "image_url": image_url,
+            "caption": caption,
+            "access_token": cfg["access_token"],
+        },
+    )
+    return resp["id"]
+
+
 def cmd_story(args: argparse.Namespace) -> None:
     cfg = load_config(args.token_file)
     print(f"Creating Story container from URL: {args.image_url}")

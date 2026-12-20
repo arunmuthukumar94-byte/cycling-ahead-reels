@@ -9,6 +9,9 @@ on:
     - cron: "0 11 * * *"
     # Reels publish times: 09:00 AM, 02:00 PM, 07:00 PM IST (UTC+5:30)
     - cron: "30 3,8,13 * * *"
+    # Daily IG Community Image/Poll/Quiz post: 06:00 PM IST (12:30 UTC) + catch-up
+    - cron: "30 12 * * *"
+    - cron: "0 13 * * *"
     # 30-min catch-up window
     - cron: "0 4,9,14 * * *"
   workflow_dispatch:
@@ -39,6 +42,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           BASE_VIDEO_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/videos-v1
           BASE_STORY_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/stories-v1
+          BASE_COMMUNITY_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/community-v1
         run: |
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             python cloud_reels_scheduler.py --dry-run
@@ -50,4 +54,4 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git diff --quiet reels_schedule.json stories_only_schedule.json || (git add reels_schedule.json stories_only_schedule.json && git commit -m "chore: update published reels and stories state" && git push)
+          git diff --quiet reels_schedule.json stories_only_schedule.json community_posts_plan.json || (git add reels_schedule.json stories_only_schedule.json community_posts_plan.json && git commit -m "chore: update published reels, stories, and community state" && git push)

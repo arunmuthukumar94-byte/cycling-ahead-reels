@@ -3,3 +3,5 @@ __pycache__/
 instagram_token.json
 .env
 stories/
+frames/
+community_images/

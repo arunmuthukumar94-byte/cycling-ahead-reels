@@ -84,7 +84,7 @@ def apply_overlay(video_in: str, video_out: str, platform: str = "instagram") ->
             "ffmpeg", "-y", "-i", video_in, "-i", png_path,
             "-filter_complex", "[0:v][1:v]overlay=0:0:format=auto",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
-            "-c:a", "copy", "-movflags", "+faststart", video_out,
+            "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", video_out,
         ]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     finally:

@@ -141,6 +141,7 @@
     <div class="controls">
       <input type="search" id="search" placeholder="Search by #, title, or YouTube ID..." oninput="renderTable()" />
       <button class="tab active" onclick="setFilter('all', this)">IG Reels &amp; Stories</button>
+      <button class="tab" onclick="setFilter('community', this)">Community Posts (52)</button>
       <button class="tab" onclick="setFilter('yt_stories', this)">Dec 18–Jan 11 Stories</button>
       <button class="tab" onclick="setFilter('youtube', this)">YouTube (Through Feb 10)</button>
       <button class="tab" onclick="setFilter('pending', this)">IG Pending</button>
@@ -248,10 +249,12 @@
     const API_BASE = `https://api.github.com/repos/${OWNER}/${REPO}`;
     const VIDEO_BASE = `https://github.com/${OWNER}/${REPO}/releases/download/videos-v1`;
     const STORY_BASE = `https://github.com/${OWNER}/${REPO}/releases/download/stories-v1`;
+    const COMM_BASE = `https://github.com/${OWNER}/${REPO}/releases/download/community-v1`;
 
     let scheduleData = [];
     let ytStoriesData = [];
     let youtubeData = [];
+    let communityData = [];
     let releasesCache = [];
     let currentFilter = "all";
 
@@ -426,6 +429,27 @@
       const thead = document.getElementById("thead");
       const tbody = document.getElementById("tbody");
 
+      if (currentFilter === "community") {
+        thead.innerHTML = `<tr><th>Day</th><th>Format</th><th>Question / Post &amp; Options</th><th>Schedule (IST)</th><th>IG Status</th><th>Assets &amp; Copy</th></tr>`;
+        const rows = communityData.filter(e => `${e.day} ${e.type_label} ${e.text} ${(e.options||[]).join(" ")}`.toLowerCase().includes(q));
+        tbody.innerHTML = rows.map(e => {
+          const imgs = (e.image_files && e.image_files.length) ? e.image_files : [e.ig_card_filename];
+          const imgLinks = imgs.filter(Boolean).map((fn, i) => `<a class="link" onclick="previewStory('${COMM_BASE}/${fn}')">Img${imgs.length>1?i+1:""}</a>`).join(" · ");
+          const optsHtml = (e.options || []).map((o, i) => `<div class="card-sub">${i === e.correct_index ? "✅ " : "• "}${o}</div>`).join("");
+          const igPill = e.ig_published ? `<span class="pill pill-done">IG Posted</span>` : `<span class="pill pill-pending">IG Scheduled</span>`;
+          const copyPayload = encodeURIComponent(e.text + (e.options && e.options.length ? "\n\n" + e.options.join("\n") : "") + (e.explanation ? "\n\nAnswer: " + e.explanation : ""));
+          return `<tr>
+            <td><strong>Day ${e.day}</strong></td>
+            <td><span class="pill pill-yt">${e.type_label}</span></td>
+            <td><div><strong>${e.text.split("\n")[0]}</strong></div>${optsHtml}</td>
+            <td>${fmtIST(e.scheduled_ist)}</td>
+            <td>${igPill}</td>
+            <td>${imgLinks} · <a class="link" onclick="navigator.clipboard.writeText(decodeURIComponent('${copyPayload}'))">Copy</a></td>
+          </tr>`;
+        }).join("");
+        return;
+      }
+
       if (currentFilter === "youtube") {
         thead.innerHTML = `<tr><th>Video ID</th><th>YouTube Title</th><th>Schedule / Published (IST)</th><th>Status</th><th>Actions</th></tr>`;
         const rows = youtubeData.filter(e => `${e.video_id} ${e.title}`.toLowerCase().includes(q));
@@ -493,15 +517,17 @@
     async function loadData() {
       updatePatBtn();
       try {
-        const [schedRes, ytStRes, ytRes, relRes] = await Promise.all([
+        const [schedRes, ytStRes, ytRes, commRes, relRes] = await Promise.all([
           fetch(`${RAW_BASE}/reels_schedule.json?t=${Date.now()}`),
           fetch(`${RAW_BASE}/stories_only_schedule.json?t=${Date.now()}`),
           fetch(`${RAW_BASE}/youtube_schedule.json?t=${Date.now()}`),
+          fetch(`${RAW_BASE}/community_posts_plan.json?t=${Date.now()}`),
           fetch(`${API_BASE}/releases`)
         ]);
         scheduleData = await schedRes.json();
         ytStoriesData = ytStRes.ok ? await ytStRes.json() : [];
         youtubeData = ytRes.ok ? await ytRes.json() : [];
+        communityData = commRes.ok ? await commRes.json() : [];
         releasesCache = await relRes.json();
 
         const total = scheduleData.length;
