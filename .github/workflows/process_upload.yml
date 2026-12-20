@@ -41,16 +41,26 @@ jobs:
         run: |
           FILE_PATH="uploads/${{ github.event.inputs.filename }}"
           TAG=$([ "${{ github.event.inputs.media_type }}" = "story" ] && echo "stories-v1" || echo "videos-v1")
+          if [ "${{ github.event.inputs.media_type }}" = "reel" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+            pip install -q pillow
+            IG_OVL="uploads/ig_${{ github.event.inputs.filename }}"
+            python apply_cta_overlay.py --input "$FILE_PATH" --output "$IG_OVL" --platform instagram
+            mv "$IG_OVL" "$FILE_PATH"
+          fi
           gh release upload "$TAG" "$FILE_PATH" --clobber
 
           if [ "${{ github.event.inputs.media_type }}" = "reel" ] && [ "${{ github.event.inputs.also_youtube }}" = "true" ]; then
             pip install google-api-python-client google-auth
+            YT_OVL="uploads/yt_${{ github.event.inputs.filename }}"
+            python apply_cta_overlay.py --input "$FILE_PATH" --output "$YT_OVL" --platform youtube
             TITLE=$(printf '%s' "${{ github.event.inputs.caption }}" | head -n 1)
             python upload_to_youtube.py \
-              --video-file "$FILE_PATH" \
+              --video-file "$YT_OVL" \
               --title "${TITLE:-${{ github.event.inputs.filename }}}" \
               --description "${{ github.event.inputs.caption }}" \
               --publish-at-ist "${{ github.event.inputs.schedule_ist }}"
+            rm -f "$YT_OVL"
           fi
 
           python - << 'PY'
