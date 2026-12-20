@@ -50,6 +50,7 @@ def main() -> None:
         if not next_tok:
             break
 
+    video_ids = list(dict.fromkeys(video_ids))
     items = []
     for i in range(0, len(video_ids), 50):
         resp = yt.videos().list(
