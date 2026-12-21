@@ -215,8 +215,6 @@ def run_due_items(
             link = get_ig_permalink(cfg, mid, is_story=True)
             title = (entry.get("caption") or "").splitlines()[0] or entry["filename"]
             send_telegram(f"Instagram Pre-Reel Story Posted (@cycling_ahead)\n{title}\n{link}")
-            link = get_ig_permalink(cfg, mid, is_story=True)
-            send_telegram(f"Instagram Story Posted (@cycling_ahead)\n{entry['title']}\n{link}")
         reel_actions += 1
 
     # 2. Check due Reels (Jan 12 - Jan 28)
