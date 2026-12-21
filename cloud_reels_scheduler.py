@@ -35,6 +35,11 @@ def get_runtime_config() -> dict:
     return load_config()
 
 
+def save_json(path: str, data: list[dict]) -> None:
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+
 def process_stories_only(
     stories_file: str,
     s_base: str,
@@ -51,7 +56,7 @@ def process_stories_only(
 
     count = 0
     for entry in entries:
-        if entry.get("story_published"):
+        if entry.get("story_published") or entry.get("ig_story_media_id"):
             continue
         story_dt = datetime.fromisoformat(entry["story_scheduled_ist"])
         if story_dt > now_ist:
@@ -71,10 +76,8 @@ def process_stories_only(
             entry["story_published"] = True
             entry["ig_story_media_id"] = mid
             entry["story_published_at_ist"] = datetime.now(IST).isoformat()
+            save_json(stories_file, entries)
             print(f"  -> Published Story! Media ID: {mid}")
-            link = get_ig_permalink(cfg, mid, is_story=True)
-            title = (entry.get("caption") or "").splitlines()[0] or entry["filename"]
-            send_telegram(f"Instagram Pre-Reel Story Posted (@cycling_ahead)\n{title}\n{link}")
             link = get_ig_permalink(cfg, mid, is_story=True)
             send_telegram(f"Instagram Story Posted (@cycling_ahead)\n{entry['title']}\n{link}")
         count += 1
@@ -189,7 +192,7 @@ def run_due_items(
 
     # 1. Check due pre-Reel Hook Stories (Jan 12 - Jan 28)
     for entry in entries:
-        if entry.get("story_published") or not entry.get("story_scheduled_ist"):
+        if entry.get("story_published") or entry.get("ig_story_media_id") or not entry.get("story_scheduled_ist"):
             continue
         if entry.get("published"):
             continue
@@ -211,6 +214,7 @@ def run_due_items(
             entry["story_published"] = True
             entry["ig_story_media_id"] = mid
             entry["story_published_at_ist"] = datetime.now(IST).isoformat()
+            save_json(schedule_file, entries)
             print(f"  -> Published Story! Media ID: {mid}")
             link = get_ig_permalink(cfg, mid, is_story=True)
             title = (entry.get("caption") or "").splitlines()[0] or entry["filename"]
@@ -219,7 +223,7 @@ def run_due_items(
 
     # 2. Check due Reels (Jan 12 - Jan 28)
     for entry in entries:
-        if entry.get("published"):
+        if entry.get("published") or entry.get("ig_media_id"):
             continue
         sched_dt = datetime.fromisoformat(entry["scheduled_ist"])
         if sched_dt > now_ist:
@@ -241,6 +245,7 @@ def run_due_items(
             entry["published"] = True
             entry["ig_media_id"] = mid
             entry["published_at_ist"] = datetime.now(IST).isoformat()
+            save_json(schedule_file, entries)
             print(f"  -> Published Reel! Media ID: {mid}")
             link = get_ig_permalink(cfg, mid)
             title = (entry.get("caption") or "").splitlines()[0] or entry["filename"]
